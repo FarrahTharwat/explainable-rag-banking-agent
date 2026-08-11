@@ -19,15 +19,24 @@ User question (AR or EN)
    └────┬────┘
         ▼
    ┌─────────┐
-   │  answer  │  LLM generates grounded answer, matches input language
+   │  answer  │  LLM generates a grounded answer as discrete, addressable
+   │          │  claims (Gemini structured JSON output), matches input language
    └────┬────┘
         ▼
-   ┌─────────┐
-   │  verify  │  groundedness/confidence check against retrieved chunks
-   └────┬────┘
+   ┌───────────┐
+   │ attribute │  each claim is checked against its cited source chunk
+   │           │  (embedding similarity) — this is the live explainability layer
+   └────┬──────┘
         ▼
-  pass ──────── escalate (low confidence → flagged for human review)
+  respond ──────── escalate (low confidence → flagged for human review)
 ```
+
+Separately (not shown above, not part of the live path): a chain-of-thought
+**ablation study** — testing whether each claim is actually load-bearing by
+removing/perturbing it and rerunning generation — runs offline against the
+eval set in `src/eval/`, as a one-time evaluation of whether the system's
+stated reasoning is trustworthy. It's evidence for the write-up, not a
+runtime feature.
 
 ## Repo structure
 
@@ -39,7 +48,7 @@ explainable-rag-banking-agent/
 ├── src/
 │   ├── ingestion/            # PDF extraction, cleaning, chunking
 │   ├── rag/                  # embedding, vector store, retrieval logic
-│   ├── graph/                # LangGraph nodes: retrieve / answer / verify / escalate
+│   ├── graph/                # LangGraph nodes: retrieve / answer / attribute / escalate
 │   └── eval/                 # eval question set + scoring scripts
 ├── app/                      # Streamlit/Gradio front end
 ├── notebooks/                # exploratory notebooks (data checks, quick experiments)

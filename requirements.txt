@@ -3,9 +3,13 @@ langchain
 langgraph
 langchain-community
 
+# Generation (structured JSON output for addressable claims)
+google-genai
+
 # Embeddings + vector store
 sentence-transformers
 chromadb
+numpy
 
 # PDF extraction
 pymupdf
